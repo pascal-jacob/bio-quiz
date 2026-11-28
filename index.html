@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bio-quiz Thema 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f3f7f4; --card:#ffffff; --ink:#1d2b24; --muted:#5c6f65; --line:#dbe5df;
+  --accent:#1f8a5b; --accent-ink:#ffffff; --accent-soft:#e3f4ea;
+  --good:#1f8a5b; --good-soft:#e3f4ea; --bad:#c2410c; --bad-soft:#fdeee5;
+  --gold:#d99a00; --shadow:0 2px 10px rgba(20,40,30,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111a15; --card:#1a2620; --ink:#e6efe9; --muted:#9fb3a8; --line:#2c3b33;
+    --accent:#3fbf86; --accent-ink:#0d1a13; --accent-soft:#1d3a2b;
+    --good:#3fbf86; --good-soft:#1d3a2b; --bad:#ff8a5c; --bad-soft:#3d2219;
+    --gold:#ffc53d; --shadow:0 2px 10px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111a15; --card:#1a2620; --ink:#e6efe9; --muted:#9fb3a8; --line:#2c3b33;
+  --accent:#3fbf86; --accent-ink:#0d1a13; --accent-soft:#1d3a2b;
+  --good:#3fbf86; --good-soft:#1d3a2b; --bad:#ff8a5c; --bad-soft:#3d2219;
+  --gold:#ffc53d; --shadow:0 2px 10px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1{font-size:1.6rem;margin:.2em 0 .1em;line-height:1.2}
+h2{font-size:1.15rem;margin:0 0 .6em}
+.sub{color:var(--muted);margin:0 0 1em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;transition:transform .05s, background .15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.big{width:100%;padding:15px;font-size:1.05rem}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:.3em 0 1em}
+.seg button{flex:1 1 auto;min-width:80px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.label{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0 0 .3em}
+/* rank */
+.rank{display:flex;gap:14px;align-items:center}
+.rank .emoji{font-size:2.6rem;line-height:1}
+.rank b{font-size:1.15rem}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar > i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center}
+.stat{background:var(--bg);border-radius:12px;padding:8px 4px}
+.stat b{display:block;font-size:1.2rem}
+.stat span{font-size:.8rem;color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:.88rem;background:var(--bg)}
+.badge.off{opacity:.38;filter:grayscale(1)}
+/* quiz */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-weight:700}
+.top .score{font-variant-numeric:tabular-nums}
+.streak{color:var(--gold);min-width:3.5em;text-align:right}
+.sec{display:inline-block;font-size:.8rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:3px 10px;margin-bottom:10px}
+.q{font-size:1.15rem;font-weight:650;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;display:flex;gap:12px;align-items:flex-start;font-weight:500;padding:13px 14px}
+.opt .k{flex:0 0 auto;width:1.7em;height:1.7em;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-size:.85rem;font-weight:700;color:var(--muted)}
+.opt.good{background:var(--good-soft);border-color:var(--good)}
+.opt.good .k{background:var(--good);color:var(--card)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+.opt.bad .k{background:var(--bad);color:var(--card)}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;border-left:5px solid}
+.fb.good{background:var(--good-soft);border-color:var(--good)}
+.fb.bad{background:var(--bad-soft);border-color:var(--bad)}
+.fb h3{margin:0 0 4px;font-size:1.05rem}
+.fb p{margin:.3em 0 0}
+.pts{float:right;font-weight:800;color:var(--good)}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* result */
+.stars{font-size:2.6rem;letter-spacing:6px;text-align:center;margin:4px 0}
+.stars .off{opacity:.2;filter:grayscale(1)}
+.big-num{font-size:2.2rem;font-weight:800;text-align:center;margin:0}
+.center{text-align:center}
+.new{display:inline-block;background:var(--gold);color:#1d1400;font-weight:800;border-radius:99px;padding:2px 10px;font-size:.85rem}
+details.wrong{border-top:1px solid var(--line);padding:10px 0}
+details.wrong summary{cursor:pointer;font-weight:600}
+details.wrong p{margin:.4em 0 0;color:var(--ink)}
+.ok{color:var(--good);font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.link{background:none;border:none;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;transition:transform .3s;z-index:20;max-width:90vw;text-align:center}
+.toast{opacity:0;visibility:hidden}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <!-- MENU -->
+  <section id="menu">
+    <h1>🧬 Bio-quiz Thema 2</h1>
+    <p class="sub">H1 Biodiversiteit · H2 Micro-organismen</p>
+
+    <div class="card">
+      <div class="rank">
+        <div class="emoji" id="rankEmoji">🦠</div>
+        <div style="flex:1">
+          <div class="muted small">Jouw rang</div>
+          <b id="rankName">Oercel</b>
+          <div class="bar"><i id="rankBar"></i></div>
+          <div class="muted small" id="rankNext"></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="stXp">0</b><span>punten totaal</span></div>
+        <div class="stat"><b id="stBest">0</b><span>record ronde</span></div>
+        <div class="stat"><b id="stStreak">0</b><span>langste reeks</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Nieuwe ronde</h2>
+      <p class="label">Hoofdstuk</p>
+      <div class="seg" id="segCh">
+        <button class="btn" data-v="H1">H1 Biodiversiteit</button>
+        <button class="btn" data-v="H2">H2 Micro-organismen</button>
+        <button class="btn" data-v="ALL" aria-pressed="true">Alles</button>
+      </div>
+      <p class="label">Aantal vragen</p>
+      <div class="seg" id="segN">
+        <button class="btn" data-v="10">10</button>
+        <button class="btn" data-v="20" aria-pressed="true">20</button>
+        <button class="btn" data-v="0">Alle</button>
+      </div>
+      <button class="btn primary big" id="btnStart">Start ▶</button>
+      <div style="height:10px"></div>
+      <button class="btn big" id="btnRetryStored">🔁 Herhaal mijn foute vragen</button>
+      <p class="muted small center" id="retryInfo" style="margin:.5em 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>Badges</h2>
+      <div class="badges" id="badges"></div>
+    </div>
+
+    <div class="card">
+      <h2>Hoe werkt het?</h2>
+      <p class="small" style="margin:0">✅ Juist = <b>10 punten</b>. Meerdere keren na elkaar juist? Dan krijg je een <b>🔥 reeksbonus</b> tot +10 per vraag.<br>
+      ❌ Fout? Je krijgt meteen uitleg waarom. Je foute vragen worden onthouden, zodat je ze later nog eens kan oefenen tot ze er allemaal uit zijn.<br>
+      ⭐ Per ronde verdien je tot 3 sterren. Met je punten stijg je in rang, van oercel tot Darwin.<br>
+      ⌨️ Op een computer kan je ook antwoorden met de toetsen 1–4 en Enter.</p>
+    </div>
+    <p class="center"><button class="link small" id="btnReset">Alle voortgang wissen</button></p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hidden">
+    <div class="top">
+      <button class="link" id="btnQuit">✕ Stop</button>
+      <span id="qCount">1/20</span>
+      <span class="score">⭐ <span id="qScore">0</span></span>
+      <span class="streak" id="qStreak"></span>
+    </div>
+    <div class="bar" style="margin-bottom:14px"><i id="qBar"></i></div>
+    <div class="card" id="qCard">
+      <span class="sec" id="qSec"></span>
+      <p class="q" id="qText"></p>
+      <div class="opts" id="qOpts"></div>
+      <div id="qFb"></div>
+    </div>
+    <button class="btn primary big hidden" id="btnNext">Volgende ▶</button>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="hidden">
+    <div class="card center">
+      <h1 id="rTitle">Goed gedaan!</h1>
+      <div class="stars" id="rStars"></div>
+      <p class="big-num" id="rScore">0</p>
+      <p class="muted" id="rSub" style="margin-top:0"></p>
+      <div id="rExtra"></div>
+    </div>
+    <button class="btn primary big" id="btnRetryRound">🔁 Herhaal alleen de foute vragen</button>
+    <div style="height:10px"></div>
+    <div class="row">
+      <button class="btn" style="flex:1" id="btnAgain">Nieuwe ronde</button>
+      <button class="btn" style="flex:1" id="btnMenu">Menu</button>
+    </div>
+    <div class="card" id="rWrongCard" style="margin-top:14px">
+      <h2>Wat ging er mis?</h2>
+      <div id="rWrong"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// H1 - Verscheidenheid aan leven en biodiversiteit. Bij mc staat het juiste antwoord altijd eerst (wordt geschud).
+const Q_H1 = [
+// --- Check-in / voorkennis
+{ch:"H1",sec:"Voorkennis",type:"mc",q:"Wat betekent 'heterotroof'?",
+ o:["Een organisme dat zich voedt met andere organismen","Een organisme dat zelf zijn voedsel maakt met zonlicht","Een organisme zonder celkern","Een organisme dat uit één cel bestaat"],
+ why:"Heterotroof = voedt zich met andere organismen (bv. dieren, schimmels). Autotroof = maakt zelf energierijke stoffen via fotosynthese (bv. planten)."},
+{ch:"H1",sec:"Voorkennis",type:"mc",q:"Wat gebeurt er bij fotosynthese?",
+ o:["Met zonlicht worden water en koolstofdioxide omgezet in zuurstof en glucose","Glucose wordt verbrand tot water en koolstofdioxide","Een cel deelt zich in twee","Bacteriën zetten suiker om in melkzuur"],
+ why:"Fotosynthese: planten, algen en sommige bacteriën gebruiken zonlicht om water en CO₂ om te zetten in zuurstof en glucose (energiebron). Zo'n organisme is autotroof."},
+{ch:"H1",sec:"Voorkennis",type:"mc",q:"Euglena (oogdiertje) is eencellig en kan zowel fotosynthese doen als andere organismen eten. Is het een dier?",
+ o:["Nee: dieren doen nooit aan fotosynthese en zijn altijd meercellig","Ja, want het eet andere organismen","Ja, want het kan bewegen","Nee, want het heeft geen celkern"],
+ why:"Dieren zijn altijd meercellig en heterotroof (geen fotosynthese). Euglena is eencellig en heeft bladgroen. Euglena heeft wél een celkern."},
+{ch:"H1",sec:"Voorkennis",type:"mc",q:"Welke drie celonderdelen heeft een plantaardige cel wél en een dierlijke cel niet?",
+ o:["Celwand, grote vacuole en bladgroenkorrels","Celkern, celmembraan en cytoplasma","Celwand, celkern en cytoplasma","Bladgroenkorrels, celmembraan en celkern"],
+ why:"Beide cellen hebben een celmembraan, cytoplasma en celkern. Alleen de plantaardige cel heeft een celwand, een grote (centrale) vacuole en bladgroenkorrels."},
+{ch:"H1",sec:"Voorkennis",type:"mc",q:"Waarom voeg je bij het zelf maken van yoghurt een lepel verse yoghurt en wat suiker toe aan de melk?",
+ o:["Verse yoghurt bevat melkzuurbacteriën; de suiker is voedsel voor die bacteriën","De suiker maakt de yoghurt zoet en de yoghurt geeft smaak","Om de bacteriën te doden","De verse yoghurt bevat gist die de melk doet rijzen"],
+ why:"Verse yoghurt bevat levende melkzuurbacteriën. Die gebruiken de suiker als voedselbron en zetten ze om in melkzuur. In de koelkast wordt hun groei afgeremd, anders wordt de yoghurt te zuur."},
+// --- 1.1 Soort
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Wat is een soort?",
+ o:["Een groep individuen die zich in natuurlijke omstandigheden samen kunnen voortplanten en vruchtbare nakomelingen krijgen","Een groep organismen die sterk op elkaar lijken","Een groep organismen die samen in een gebied leven","Een groep van meerdere geslachten"],
+ why:"Het gaat om vruchtbare nakomelingen in natuurlijke omstandigheden. Op elkaar lijken is géén bewijs: de Tsjech en de chihuahua lijken niet op elkaar, maar zijn wel dezelfde soort."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Een paardenmerrie en een ezelshengst krijgen een muildier. Wat besluit je?",
+ o:["Paard en ezel zijn verschillende soorten, want het muildier is onvruchtbaar","Paard en ezel zijn dezelfde soort, want ze kunnen samen jongen krijgen","Het muildier is een nieuw ras","Paard en ezel behoren tot een ander geslacht"],
+ why:"Ze kunnen zich wel voortplanten, maar de nakomelingen (muildier, muilezel) zijn onvruchtbaar → geen zelfde soort. Ze behoren wel tot hetzelfde geslacht: Equus."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"tf",q:"Een Tsjechoslowaakse wolfhond en een chihuahua behoren tot dezelfde soort.",a:0,
+ why:"Juist. Ze verschillen sterk in kleur, grootte, bouw en gedrag, maar kunnen samen vruchtbare nakomelingen krijgen. Verschillen binnen een soort noem je variatie."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Hoe noem je een groep organismen van dezelfde soort die samen voorkomt (bv. een kudde paarden)?",
+ o:["Een populatie","Een ras","Een geslacht","Een rijk"],
+ why:"Populatie = groep organismen van dezelfde soort die samen voorkomt (kudde, roedel…)."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Hoe noem je verschillen tussen individuen van dezelfde soort?",
+ o:["Variatie","Evolutie","Biodiversiteit","Mutatie"],
+ why:"Verschillen binnen een soort = variatie. Variatie kan erfelijk zijn (mutatie) of door het milieu komen (modificatie, niet erfelijk)."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Je wordt bruin in de zon. Welke soort variatie is dat?",
+ o:["Modificatie: door het milieu, niet erfelijk","Mutatie: erfelijk bepaald","Een nieuw ras","Geen variatie"],
+ why:"Modificatie = verandering onder invloed van het milieu, niet erfelijk (bruin worden, roze flamingo's door hun voedsel). Mutatie = erfelijk/genetisch bepaald."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Wat is een ras (erfelijke variëteit)?",
+ o:["Een groepje binnen een soort dat onderling sterk op elkaar lijkt","Een groep van meerdere soorten","Een groep organismen die samen in een gebied leeft","Een kruising tussen twee soorten"],
+ why:"Een ras is een groep soortgenoten die sterk op elkaar lijken in uiterlijk, bouw en/of gedrag. Hondenrassen ontstonden doordat mensen selectief fokten op bepaalde kenmerken."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Wat is een geslacht (genus)?",
+ o:["Een grotere groep van meerdere soorten die op elkaar lijken","Een groep binnen een soort","Mannelijk of vrouwelijk","Een groep van meerdere rijken"],
+ why:"Geslacht = meerdere soorten met gemeenschappelijke kenmerken (bv. geslacht Honden: hond, jakhals, coyote). Volgorde van groot naar klein: geslacht → soort → ras."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Wat is de juiste volgorde van groot naar klein?",
+ o:["Geslacht → soort → ras","Soort → geslacht → ras","Ras → soort → geslacht","Soort → ras → geslacht"],
+ why:"Een geslacht omvat meerdere soorten, en een soort kan meerdere rassen hebben."},
+{ch:"H1",sec:"Soort, ras en geslacht",type:"mc",q:"Een poedel en een golden retriever krijgen een gouden doedel. Hoeveel erfelijk materiaal krijgt de pup van elke ouder?",
+ o:["De helft van de vader (via de zaadcel) en de helft van de moeder (via de eicel)","Alles van de moeder","Alles van de vader","Een kwart van elk"],
+ why:"Zaadcel en eicel bevatten elk de helft van het erfelijk materiaal. Na versmelting heeft de lichaamscel weer paren: één van de vader, één van de moeder."},
+// --- 1.1 B Wetenschappelijke naam
+{ch:"H1",sec:"Wetenschappelijke naam",type:"mc",q:"Welke wetenschappelijke naam is correct geschreven?",
+ o:["<i>Bellis perennis</i>","<i>Bellis Perennis</i>","<i>bellis perennis</i>","Bellis perennis (niet cursief)"],
+ why:"Geslachtsnaam met een hoofdletter, soortaanduiding met een kleine letter, en beide cursief in gedrukte tekst."},
+{ch:"H1",sec:"Wetenschappelijke naam",type:"mc",q:"Wat is een binomiale naam?",
+ o:["Een tweedelige wetenschappelijke naam: geslachtsnaam + soortaanduiding","Een naam in twee talen","De naam van twee soorten samen","De naam van een ras"],
+ why:"Bi = twee, nomiaal = naam. 1ste deel = geslachtsnaam (hoofdletter), 2de deel = soortaanduiding die verwijst naar een typisch kenmerk (kleine letter)."},
+{ch:"H1",sec:"Wetenschappelijke naam",type:"mc",q:"<i>Equus quagga</i>, <i>Equus asinus</i> en <i>Equus caballus</i>. Wat kan je hieruit afleiden?",
+ o:["Ze behoren tot hetzelfde geslacht (Equus), maar het zijn verschillende soorten","Het zijn drie rassen van dezelfde soort","Ze behoren tot verschillende geslachten","Het is dezelfde soort"],
+ why:"Het eerste deel (Equus) is hetzelfde → zelfde geslacht. Het tweede deel verschilt → andere soorten (zebra, ezel, paard)."},
+{ch:"H1",sec:"Wetenschappelijke naam",type:"mc",q:"Waar staat de 'L.' voor in <i>Homo sapiens</i> L.?",
+ o:["Carolus Linnaeus, die de soort als eerste beschreef","Latijn","Leven","Het land waar de soort voorkomt"],
+ why:"De hoofdletter achter de naam verwijst naar de auteur die het organisme als eerste beschreef. L. = Linnaeus. 'Sapiens' betekent 'wetende'."},
+{ch:"H1",sec:"Wetenschappelijke naam",type:"mc",q:"<i>Salix alba</i>, <i>Salix fragilis</i> en <i>Populus alba</i>. Welke twee behoren tot hetzelfde geslacht?",
+ o:["Salix alba en Salix fragilis","Salix alba en Populus alba","Salix fragilis en Populus alba","Geen enkele"],
+ why:"Het geslacht lees je aan het eerste deel: Salix (wilgen). 'alba' is het tweede deel (soortaanduiding, 'wit') en zegt niets over het geslacht."},
+{ch:"H1",sec:"Wetenschappelijke naam",type:"mc",q:"De Siamees en de Burmees krijgen samen Tonkinezen, en die kunnen zelf ook nakomelingen krijgen. Wat besluit je?",
+ o:["Siamees en Burmees behoren tot dezelfde soort","Het zijn verschillende soorten","Het zijn verschillende geslachten","Tonkinezen zijn een nieuwe soort"],
+ why:"De nakomelingen zijn vruchtbaar → zelfde soort. Siamees, Burmees en Tonkinees zijn kattenrassen."},
+// --- 1.2 Bio-indicatoren
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"Wat is een bio-indicator?",
+ o:["Een organisme dat iets vertelt over de omgevingsfactoren en de gezondheid van een biotoop","Een toestel om de pH te meten","Een organisme dat ziektes verspreidt","Een organisme dat overal kan leven"],
+ why:"Bio-indicatoren zijn soorten waarvan het voorkomen afhangt van een bepaalde abiotische of biotische factor. Ze tonen hoe gezond een biotoop is."},
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"Wat zijn abiotische factoren?",
+ o:["Invloeden uit de niet-levende natuur, bv. temperatuur, pH","Invloeden van andere organismen","Ziektes","Bacteriën in de bodem"],
+ why:"Abiotisch = niet-levend (temperatuur, licht, zuurtegraad, zuurstof…). Biotisch = invloeden vanuit de levende natuur (andere organismen)."},
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"Wat is het verschil tussen determineren en inventariseren?",
+ o:["Determineren = soorten op naam brengen; inventariseren = bepalen hoeveel er van een soort zijn","Determineren = tellen; inventariseren = op naam brengen","Beide betekenen hetzelfde","Determineren = indelen in rijken"],
+ why:"Determineren = op naam brengen (bv. met een dichotome tabel). Inventariseren = de aantallen van een soort bepalen."},
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"In een vijver vind je eendagsvlieglarven. Wat betekent dat?",
+ o:["Het water is rijk aan zuurstofgas en gezond","Het water is vervuild","Het water bevat veel meststoffen","Het water is te zuur"],
+ why:"Eendagsvlieglarven hebben veel zuurstofgas nodig: hun aanwezigheid wijst op gezond, zuurstofrijk water."},
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"Aan de rand van een akker groeien veel brandnetels. Wat wijst dat aan?",
+ o:["Veel meststoffen: een stikstofrijke bodem","Een zure bodem","Een zuurstofarme bodem","Een gezonde, voedselarme bodem"],
+ why:"Brandnetels zijn stikstofminnende planten: ze wijzen op veel meststoffen (stikstof)."},
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"In de vijver van Brahim sterven vissen en hij ziet veel rode zoetwatervlooien. Wat is de verklaring?",
+ o:["Het water bevat weinig zuurstofgas: watervlooien maken dan meer (rode) hemoglobine aan","Het water is te warm","Het water bevat te veel zuurstofgas","De watervlooien eten de vissen op"],
+ why:"In zuurstofarm water maken watervlooien meer hemoglobine (rood pigment) aan om zuurstofgas beter te binden. Vissen hebben zuurstofgas nodig en sterven."},
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"De zwanenmossel sterft bij een pH lager dan 6. Waarom is ze een bio-indicator voor de zuurtegraad?",
+ o:["Haar kalkschelp (CaCO₃) lost op in te zuur water","Ze heeft zuurstof nodig","Ze eet zure planten","Ze verkleurt in zuur water"],
+ why:"In zuur water (pH < 6) lost de kalkschelp van de zwanenmossel op. Vind je levende zwanenmossels, dan is het water niet te zuur. Vissen overleven enkel tussen pH 5 en 9."},
+{ch:"H1",sec:"Bio-indicatoren",type:"mc",q:"Wat is biodiversiteit?",
+ o:["De rijkdom aan soorten in de natuur","Het aantal individuen van één soort","De studie van bacteriën","De verschillen binnen één soort"],
+ why:"Biodiversiteit = de rijkdom aan (verschillende) soorten in de natuur. Verschillen binnen één soort = variatie."},
+// --- 1.3 Classificeren
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Wat zijn de vijf rijken van het vijfrijkensysteem?",
+ o:["Moneren, protisten, planten, dieren en schimmels","Bacteriën, archaea, eukaryoten, virussen en planten","Planten, dieren, schimmels, virussen en mensen","Zoogdieren, vogels, vissen, reptielen en amfibieën"],
+ why:"Het vijfrijkensysteem deelt in op basis van celtype en celkenmerken: moneren, protisten, planten, dieren en schimmels."},
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Welke vijf criteria gebruikt het vijfrijkensysteem?",
+ o:["Celkern, één- of meercellig, bladgroen, auto-/heterotroof, celwand (en samenstelling)","Kleur, grootte, gedrag, leefomgeving en voedsel","Aantal poten, vleugels, schubben, haren en veren","DNA, RNA, eiwitten, suikers en vetten"],
+ why:"1 celkern aan/afwezig, 2 één- of meercellig, 3 pigment voor fotosynthese (bladgroen), 4 autotroof of heterotroof, 5 celwand aan/afwezig + samenstelling."},
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Waaruit bestaat de celwand van schimmels?",
+ o:["Chitine","Cellulose","Ze hebben geen celwand","Kalk"],
+ why:"Schimmels: celwand verstevigd met chitine. Planten: celwand van cellulose. Dieren: geen celwand."},
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Waarom hebben dieren geen celwand?",
+ o:["Zonder stijve celwand kunnen ze bewegen, nodig om voedsel te zoeken (heterotroof)","Omdat ze aan fotosynthese doen","Omdat ze eencellig zijn","Omdat ze een celkern hebben"],
+ why:"Een celwand zou bewegen moeilijk maken. Dieren zijn heterotroof en moeten in hun omgeving voedsel zoeken."},
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Welke uitspraak over schimmels is juist?",
+ o:["Ze hebben een celkern, een celwand met chitine en geen bladgroen (heterotroof)","Ze doen aan fotosynthese","Ze hebben geen celkern","Ze zijn altijd meercellig"],
+ why:"Schimmels: celkern, één- of meercellig (gist eencellig, paddenstoel meercellig), geen bladgroen dus heterotroof, celwand met chitine."},
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Kan je een amoebe bij de dieren indelen?",
+ o:["Nee, een amoebe is eencellig en dieren zijn altijd meercellig","Ja, want ze is heterotroof","Ja, want ze kan bewegen","Nee, want ze heeft geen celkern"],
+ why:"Dieren zijn altijd meercellig. Een amoebe is eencellig (met celkern) → vroeger een protist."},
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Wat is het verschil tussen de protisten en de moneren in het vijfrijkensysteem?",
+ o:["Protisten: eencellig mét celkern. Moneren: eencellig zónder celkern","Protisten zijn meercellig, moneren eencellig","Moneren hebben een celkern, protisten niet","Er is geen verschil"],
+ why:"Protisten (bv. amoebe, pantoffeldiertje): eencellig met celkern. Moneren (bv. bacteriën): eencellig, zonder celkern, met stevige celwand."},
+{ch:"H1",sec:"Vijf rijken",type:"mc",q:"Een groenwier is eencellig en doet aan fotosynthese. Is het een plant?",
+ o:["Nee, planten zijn altijd meercellig","Ja, want het heeft bladgroen","Ja, want het heeft een celwand","Nee, want het heeft geen celkern"],
+ why:"Planten zijn altijd meercellig. Een eencellig groenwier hoorde in het vijfrijkensysteem bij de protisten."},
+{ch:"H1",sec:"Erfelijk materiaal",type:"mc",q:"Wat is het algemeen aanvaarde criterium om organismen in te delen?",
+ o:["Overeenkomst in erfelijk materiaal (DNA)","Uiterlijke kenmerken","Voedingswijze","Leefomgeving"],
+ why:"Het DNA bepaalt de kenmerken. Hoe meer gelijkenissen in DNA, hoe meer overeenkomsten (en hoe nauwer verwant). Uiterlijk kan misleiden."},
+{ch:"H1",sec:"Erfelijk materiaal",type:"mc",q:"Wolf en coyote verschillen weinig in DNA; coyote en vos veel. Wat besluit je?",
+ o:["Wolf en coyote behoren tot hetzelfde geslacht, coyote en vos tot een ander geslacht","Coyote en vos zijn nauwer verwant","Alle drie zijn dezelfde soort","DNA zegt niets over verwantschap"],
+ why:"Weinig verschil in DNA = nauw verwant (zelfde geslacht). Veel verschil = minder verwant (ander geslacht)."},
+// --- 1.4 Evolutie
+{ch:"H1",sec:"Evolutie en stambomen",type:"mc",q:"Hoe dichter twee organismen bij elkaar staan in een stamboom, hoe…",
+ o:["nauwer verwant, hoe meer overeenkomsten in DNA en hoe korter geleden hun gemeenschappelijke voorouder","minder verwant ze zijn","langer geleden hun gemeenschappelijke voorouder leefde","minder overeenkomsten in DNA"],
+ why:"Dicht bij elkaar = nauw verwant = veel gemeenschappelijk DNA = recentere (jongere) gemeenschappelijke voorouder."},
+{ch:"H1",sec:"Evolutie en stambomen",type:"tf",q:"Nijlpaarden delen meer erfelijk materiaal met walvissen dan met varkens.",a:0,
+ why:"Juist. In de stamboom van de evenhoevigen zijn walvisachtigen en nijlpaarden zustergroepen: ze staan dichter bij elkaar dan bij de varkens."},
+{ch:"H1",sec:"Evolutie en stambomen",type:"tf",q:"Dolfijn en haai hebben een recentere gemeenschappelijke voorouder dan dolfijn en ijsbeer.",a:1,
+ why:"Fout. Dolfijn en ijsbeer zijn allebei zoogdieren: zij hebben een jongere gemeenschappelijke voorouder, dus zijn ze nauwer verwant dan dolfijn en haai (ook al lijken dolfijn en haai uiterlijk meer op elkaar)."},
+{ch:"H1",sec:"Evolutie en stambomen",type:"mc",q:"Volgens Darwin: hoe ontstaan nieuwe soorten?",
+ o:["Individuen met gunstige erfelijke kenmerken overleven en planten zich voort; na vele generaties zijn de verschillen zo groot dat onderlinge voortplanting onmogelijk wordt","Dieren veranderen omdat ze dat willen","Nieuwe soorten ontstaan plots uit het niets","Door modificatie (bv. bruin worden)"],
+ why:"Natuurlijke selectie: beter aangepaste individuen overleven vaker en geven hun erfelijke kenmerken door. Zo ontstonden bv. giraffen met lange nekken uit herkauwende voorouders. Modificaties zijn niet erfelijk."},
+{ch:"H1",sec:"Evolutie en stambomen",type:"mc",q:"Archaeopteryx had tanden en klauwen (reptiel) én veren en vleugels (vogel). Hoe noem je zo'n soort?",
+ o:["Een overgangsvorm","Een bio-indicator","Een ras","Een protist"],
+ why:"Een overgangsvorm toont kenmerken van twee groepen. Archaeopteryx (± 150 miljoen jaar geleden) ondersteunt de evolutie van reptielen naar vogels."},
+// --- 1.5 Tree of life
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Wat is de tree of life?",
+ o:["Een stamboom van al het leven op basis van overeenkomsten in DNA","Een boom die het langst leeft","Een indeling op basis van uiterlijk","Een voedselweb"],
+ why:"De tree of life geeft de verwantschappen en voorouders van alle leven weer op basis van DNA. De afstand tussen de takken toont hoe nauw verwant organismen zijn."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Alle levende wezens zijn geëvolueerd uit één oercel. Wanneer ontstond die?",
+ o:["Ongeveer 3,5 miljard jaar geleden","Ongeveer 3,5 miljoen jaar geleden","Ongeveer 150 miljoen jaar geleden","Ongeveer 10 000 jaar geleden"],
+ why:"De oercel ontstond ongeveer 3,5 miljard jaar geleden en ligt aan de basis van al het leven."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Wie is nauwer verwant met de mens: de stekelhuidigen (zeesterren) of de ringwormen?",
+ o:["De stekelhuidigen","De ringwormen","Allebei even nauw","Geen van beide is verwant"],
+ why:"In de tree of life staan stekelhuidigen en chordadieren (waartoe de mens behoort) op dezelfde zijtak: ze delen een recentere voorouder."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"In welke drie domeinen wordt de tree of life verdeeld?",
+ o:["Bacteriën, archaea en eukaryoten","Planten, dieren en schimmels","Moneren, protisten en eukaryoten","Prokaryoten, virussen en eukaryoten"],
+ why:"Drie domeinen: bacteriën, archaea (allebei prokaryoot) en eukaryoten (met celkern)."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Wat is een prokaryoot?",
+ o:["Een eencellig organisme zonder celkern","Een organisme met een celkern","Een meercellig organisme","Een virus"],
+ why:"Prokaryoten (bacteriën en archaea) hebben geen celkern en geen celcompartimentering; het erfelijk materiaal ligt los in het cytoplasma. Eukaryoten hebben wel een echte celkern."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Wie ontdekte in 1977 dat archaea een andere celwand hebben dan bacteriën?",
+ o:["Carl Woese","Charles Darwin","Carolus Linnaeus","Alexander Fleming"],
+ why:"Microbioloog Carl Woese ontdekte dat de celwand van archaea een andere moleculaire samenstelling heeft. Daarom werden de moneren gesplitst in twee domeinen: bacteriën en archaea."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Wat hebben bacteriën en archaea gemeen?",
+ o:["Geen celkern, eencellig, altijd een celwand, klein","Allebei een celkern","Allebei meercellig","Allebei zonder celwand"],
+ why:"Beide: prokaryoot (geen celkern, geen celorganellen), eencellig, altijd een celwand, klein, autotroof of heterotroof."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Wat is typisch voor archaea, en niet voor bacteriën?",
+ o:["Ze overleven in extreme omstandigheden en er zijn nog geen ziekteverwekkers ontdekt","Ze hebben een celkern","Ze zijn meercellig","Ze hebben geen celwand"],
+ why:"Archaea hebben een anders opgebouwd celmembraan en celwand, overleven extreme omstandigheden (bv. hete, zure bronnen in Yellowstone, zeer zoute poelen) en er zijn (voorlopig) geen ziekteverwekkers bij."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Welke uitspraak over eukaryoten is juist?",
+ o:["Ze hebben een celkern en celorganellen, en zijn eencellig of meercellig","Ze hebben nooit een celwand","Ze zijn altijd meercellig","Ze zijn altijd autotroof"],
+ why:"Eukaryoten: echte celkern, celcompartimentering (inwendige membranen, organellen), één- of meercellig, autotroof of heterotroof, soms een celwand (planten, schimmels), grote cellen."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Bacteriën en archaea verschillen van eukaryoten omdat…",
+ o:["ze geen echte celkern hebben en veel kleiner zijn","ze een heel kleine kern hebben","ze geen celwand hebben","ze veel groter zijn"],
+ why:"Prokaryoten hebben géén celkern (niet 'een kleine'), ze hebben wél een celwand, en ze zijn veel kleiner dan eukaryote cellen."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Waarom noemt men 'protisten' een containerbegrip?",
+ o:["Het is een verzamelnaam voor heel verschillende, niet nauw verwante eukaryoten","Omdat ze in containers gekweekt worden","Omdat ze allemaal dezelfde vorm hebben","Omdat het een apart domein is"],
+ why:"Protisten zijn zowel eencellig als meercellig, autotroof en heterotroof, en staan ver uit elkaar in de tree of life. Daarom vormen ze geen rijk, maar een containerbegrip."},
+{ch:"H1",sec:"Tree of life en domeinen",type:"mc",q:"Welke rijken liggen binnen het domein van de eukaryoten?",
+ o:["Planten, dieren en schimmels (fungi)","Bacteriën en archaea","Moneren en protisten","Enkel planten en dieren"],
+ why:"Het domein eukaryoten omvat de rijken van de planten, dieren en fungi. De protisten horen ook bij de eukaryoten maar vormen geen rijk."},
+// --- 1.6 Wat is leven / virussen
+{ch:"H1",sec:"Wat is leven? Virussen",type:"mc",q:"Aan welke drie kenmerken moet een organisme voldoen om 'levend' te zijn?",
+ o:["Zelfstandig voortbestaan, opgebouwd uit cellen, erfelijk materiaal dat evolutionair aangepast is","Bewegen, eten en ademen","Groeien, groen zijn en bloeien","Een celkern, een celwand en bladgroen"],
+ why:"1 zelfstandig voortbestaan (homeostase, stofwisseling, groei en herstel, interactie, zelfstandig voortplanten), 2 cellulaire organisatie, 3 evolutionaire aanpassingen."},
+{ch:"H1",sec:"Wat is leven? Virussen",type:"mc",q:"Aan welk kenmerk van leven voldoet een virus wél?",
+ o:["Evolutionaire aanpassingen (door kopieerfoutjes)","Zelfstandig voortplanten","Opgebouwd uit cellen","Eigen stofwisseling"],
+ why:"Virussen kunnen evolueren door kopieerfoutjes in hun erfelijk materiaal (bv. omikron verving delta). Maar ze hebben geen stofwisseling, geen cellen en kunnen zich niet zelfstandig voortplanten."},
+{ch:"H1",sec:"Wat is leven? Virussen",type:"tf",q:"Een virus is opgebouwd uit één cel.",a:1,
+ why:"Fout. Een virus is géén cel: het bestaat enkel uit erfelijk materiaal (DNA of RNA) omgeven door een eiwitmantel."},
+{ch:"H1",sec:"Wat is leven? Virussen",type:"mc",q:"Waarom krijgen virussen geen plaats in de tree of life?",
+ o:["Ze worden niet als levend beschouwd: geen stofwisseling, geen cellen, niet zelfstandig voortplanten","Ze zijn te klein om te zien","Ze zijn nog niet ontdekt","Ze zijn allemaal ziekteverwekkers"],
+ why:"Virussen voldoen niet aan de voorwaarden van leven: ze kunnen zich enkel vermenigvuldigen in een gastheercel."},
+{ch:"H1",sec:"Wat is leven? Virussen",type:"mc",q:"Waarom kan een virus niet groeien in een steriele voedingsbodem?",
+ o:["Een virus heeft gastheercellen nodig om zich te vermenigvuldigen, en in een steriele bodem zijn er geen cellen","Er is te weinig suiker","Het is te koud","Virussen groeien alleen in water"],
+ why:"Steriel = geen andere cellen aanwezig. Virussen hebben geen eigen stofwisseling en kunnen zich zonder gastheercel niet vermenigvuldigen."},
+{ch:"H1",sec:"Wat is leven? Virussen",type:"mc",q:"Waarom nam de omikronvariant van het coronavirus het over van de deltavariant?",
+ o:["Door een kopieerfoutje pasten de eiwitten van omikron beter op de receptoren van cellen in neus, keel en luchtwegen","Omikron was groter","Omikron had een celwand","Delta werd uitgeroeid door antibiotica"],
+ why:"Virussen waarvan de eiwitten het best passen op de membraanreceptoren van de gastheercel worden dominant. Dat is evolutie bij virussen."},
+// --- Belang biodiversiteit
+{ch:"H1",sec:"Belang van biodiversiteit",type:"mc",q:"Welke is GEEN voordeel van biodiversiteit uit de cursus?",
+ o:["Biodiversiteit zorgt ervoor dat er geen ziektes meer bestaan","Biodiversiteit maakt de omgeving leef- en werkbaar","Biodiversiteit levert geneesmiddelen","Biodiversiteit helpt ons de evolutie te begrijpen"],
+ why:"De vier voordelen: leef- en werkbare omgeving, geneesmiddelen (bv. aspirine uit de witte wilg, artemisinine uit zomeralsem tegen malaria), inzicht in de evolutie, en welzijn/ontspanning."},
+{ch:"H1",sec:"Belang van biodiversiteit",type:"mc",q:"Uit welke plant werd de stof gehaald waarvan later aspirine gemaakt werd?",
+ o:["De witte wilg (<i>Salix alba</i>)","Zomeralsem","De brandnetel","De penseelschimmel"],
+ why:"Johan Buchner ontdekte in 1828 dat de witte wilg veel salicine bevat (pijnstiller, koortsremmer). Daaruit werd aspirine ontwikkeld. Zomeralsem levert artemisinine tegen malaria."},
+];
+
+// H2 - Belang van micro-organismen. Bij mc staat het juiste antwoord altijd eerst (wordt geschud).
+const Q_H2 = [
+// --- 1 Micro-organismen algemeen
+{ch:"H2",sec:"Micro-organismen",type:"mc",q:"Wat zijn micro-organismen?",
+ o:["Organismen die je niet met het blote oog kunt zien, je hebt een microscoop nodig","Alle organismen zonder celkern","Alle ziekteverwekkers","Alle eencellige dieren"],
+ why:"Micro-organismen zijn organismen die niet zichtbaar zijn met het blote oog. Daartoe behoren alle eencelligen én virussen. Ze zijn niet allemaal ziekteverwekkend en niet allemaal zonder kern (protisten en gisten hebben wel een kern)."},
+{ch:"H2",sec:"Micro-organismen",type:"tf",q:"Virussen hebben een plaats in de tree of life, net als bacteriën.",a:1,
+ why:"Fout. Micro-organismen komen uit de domeinen bacteria, archaea en eukaryoten, maar virussen hebben géén plaats in de tree of life: het zijn geen levende wezens."},
+{ch:"H2",sec:"Micro-organismen",type:"mc",q:"Welk micro-organisme is het kleinst?",
+ o:["Virus (0,01 – 0,3 µm)","Bacterie (0,3 – 10 µm)","Gist (2 – 15 µm)","Eencellige alg (1 – 500 µm)"],
+ why:"Virussen zijn veruit het kleinst: 0,01 tot 0,3 µm. Bacteriën zijn 0,3 – 10 µm, gisten 2 – 15 µm, eencellige algen en protozoa 1 – 500 µm."},
+// --- 1.1 Opbouw bacteriën
+{ch:"H2",sec:"Bacteriën – opbouw",type:"mc",q:"Waarvoor dient de flagel van een bacterie?",
+ o:["Om zich te bewegen","Om zich vast te hechten","Om erfelijk materiaal door te geven","Om voedsel op te nemen"],
+ why:"De flagel (zweepdraad) dient om te bewegen. De fimbriae (pili) dienen om zich vast te hechten."},
+{ch:"H2",sec:"Bacteriën – opbouw",type:"mc",q:"Waarvoor dienen de fimbriae (pili) van een bacterie?",
+ o:["Om zich vast te hechten","Om zich te bewegen","Om fotosynthese te doen","Om water naar buiten te pompen"],
+ why:"Fimbriae of pili zijn korte haartjes waarmee een bacterie zich vasthecht. Bewegen doet ze met een flagel."},
+{ch:"H2",sec:"Bacteriën – opbouw",type:"mc",q:"Waar ligt het erfelijk materiaal van een bacterie?",
+ o:["Los in het cytoplasma","In een celkern","In de celwand","In het kapsel"],
+ why:"Een bacterie is een prokaryoot: ze heeft geen celkern en geen celorganellen met een membraan. Het erfelijk materiaal ligt los in het cytoplasma."},
+{ch:"H2",sec:"Bacteriën – opbouw",type:"mc",q:"Hoe heet de buitenste laag die sommige bacteriën rond hun celwand hebben?",
+ o:["Kapsel","Capside","Enveloppe","Celmembraan"],
+ why:"Bij bacteriën heet dat het kapsel. Let op: een 'capside' (eiwitmantel) en 'enveloppe' horen bij virussen! Het celmembraan ligt binnen de celwand."},
+{ch:"H2",sec:"Bacteriën – opbouw",type:"mc",q:"Wat is een plasmide?",
+ o:["Een klein cirkelvormig stukje erfelijk materiaal in een bacterie","Een celorganel voor fotosynthese","Het buitenste laagje van een virus","Een spore van een schimmel"],
+ why:"Een plasmide is een klein, cirkelvormig stukje erfelijk materiaal naast het grote erfelijk materiaal. Plasmiden kunnen via conjugatie aan andere bacteriën doorgegeven worden (bv. info over antibioticaresistentie)."},
+{ch:"H2",sec:"Bacteriën – vormen",type:"mc",q:"Hoe heten bolvormige bacteriën?",
+ o:["Coccen","Bacillen","Spirillen","Vibrionen"],
+ why:"Coccen = bolvormig. Bacillen = staafvormig, spirillen = spiraalvormig (kurkentrekker), vibrionen = kommavormig."},
+{ch:"H2",sec:"Bacteriën – vormen",type:"mc",q:"Hoe heten staafvormige bacteriën?",
+ o:["Bacillen","Coccen","Spirillen","Vibrionen"],
+ why:"Bacillen zijn staaf- of cilindervormig (bv. Bacillus anthracis, de miltvuurbacterie)."},
+{ch:"H2",sec:"Bacteriën – vormen",type:"mc",q:"Vibrio cholerae veroorzaakt cholera. Welke vorm heeft deze bacterie?",
+ o:["Kommavormig (vibrio)","Bolvormig (coccus)","Staafvormig (bacil)","Spiraalvormig (spirillum)"],
+ why:"De naam zegt het al: Vibrio = vibrionen = kommavormige bacteriën. Cholera verspreidt zich via besmet water."},
+{ch:"H2",sec:"Bacteriën – vormen",type:"mc",q:"Borrelia burgdorferi, die de ziekte van Lyme veroorzaakt (via een teek), is…",
+ o:["spiraalvormig (spirillum)","kommavormig (vibrio)","bolvormig (coccus)","staafvormig (bacil)"],
+ why:"Borrelia is een spiraalvormige bacterie (spirillum). Je herkent Lyme aan een rode ringvormige uitslag rond de tekenbeet."},
+{ch:"H2",sec:"Bacteriën – vormen",type:"mc",q:"Streptococcus pyogenes ligt in ketens, Staphylococcus aureus in groepjes (trosjes). Tot welke vorm behoren beide?",
+ o:["Coccen","Bacillen","Vibrionen","Spirillen"],
+ why:"'-coccus' = bolvormig. Strepto = in ketens, staphylo = in trosjes/groepjes, diplo = per twee (bv. Neisseria gonorrhoeae)."},
+{ch:"H2",sec:"Bacteriën – Gramkleuring",type:"mc",q:"Welke kleur krijgt een grampositieve bacterie na de Gramkleuring?",
+ o:["Paars/blauw","Roze/rood","Groen","Ze blijft kleurloos"],
+ why:"Grampositieve bacteriën hebben een dikke celwand die het kristalviolet vasthoudt, ook na ontkleuren met alcohol: ze blijven paars. Gramnegatieve worden ontkleurd en kleuren dan roze/rood door de safranine."},
+{ch:"H2",sec:"Bacteriën – Gramkleuring",type:"mc",q:"Wat is typisch voor de celwand van een gramnegatieve bacterie?",
+ o:["Een dunne celwand met daarrond nog een buitenste membraan","Een dikke celwand zonder buitenste membraan","Geen celwand","Een celwand van chitine"],
+ why:"Gramnegatief: dunne celwand + buitenste membraan → ze verliest het paars bij het ontkleuren en wordt roze. Grampositief: dikke celwand, geen buitenste membraan."},
+// --- 1.2 Vermenigvuldiging
+{ch:"H2",sec:"Bacteriën – voortplanting",type:"mc",q:"Hoe vermenigvuldigen bacteriën zich?",
+ o:["Door celsplitsing (ongeslachtelijk): er ontstaan twee identieke dochtercellen","Door knopvorming","Door versmelting van twee bacteriën","Met sporen in een vruchtlichaam"],
+ why:"Bacteriën delen zich door eenvoudige celsplitsing (binaire splitsing). Het erfelijk materiaal verdubbelt en elke dochtercel krijgt een kopie → identieke cellen = ongeslachtelijke of aseksuele voortplanting."},
+{ch:"H2",sec:"Bacteriën – voortplanting",type:"mc",q:"Een E. coli deelt zich elke 40 minuten. Hoeveel bacteriën heb je na 2 uur als je met 1 bacterie start?",
+ o:["8","6","4","3"],
+ why:"2 uur = 120 min = 3 keer 40 min. Elke keer verdubbelt het aantal: 1 → 2 → 4 → 8. Dat is een exponentiële toename. De tijd tussen twee delingen heet de verdubbelingstijd (generatietijd)."},
+{ch:"H2",sec:"Bacteriën – voortplanting",type:"mc",q:"Hoe geven bacteriën erfelijk materiaal (een plasmide) door aan een andere bacterie?",
+ o:["Via conjugatie: een pilus (kanaaltje) verbindt de twee bacteriën","Via knopvorming","Via sporen","Via de flagel"],
+ why:"Bij conjugatie legt bacterie A een pilus (conjugatiekanaal) naar bacterie B en geeft een kopie van een plasmide door. Zo kan bv. resistentie tegen een antibioticum overgedragen worden: daarna zijn beide resistent."},
+{ch:"H2",sec:"Bacteriën – groeicurve",type:"mc",q:"Wat gebeurt er in fase 1 van de groeicurve van een bacteriecultuur?",
+ o:["De bacteriën delen zich (nog) niet: ze passen zich eerst aan","Maximale groei, exponentiële toename","Het aantal blijft constant (plateau)","Er sterven meer bacteriën dan er bijkomen"],
+ why:"Fase 1 = aanpassen aan de nieuwe omstandigheden. Fase 2 = exponentiële groei. Fase 3 = plateau (bijgekomen = gestorven). Fase 4 = afsterven (gestorven > bijgekomen) door voedseltekort en toxines."},
+{ch:"H2",sec:"Bacteriën – groeicurve",type:"mc",q:"In fase 3 van de groeicurve blijft het aantal bacteriën constant. Waarom?",
+ o:["Er komen evenveel bacteriën bij door deling als er sterven door voedseltekort en toxines","De bacteriën stoppen allemaal met delen","Alle bacteriën vormen endosporen","De bacteriën passen zich aan"],
+ why:"Plateau: het aantal nieuw gevormde bacteriën = het aantal dat sterft (tekort aan voeding of toename van toxines). In fase 4 sterven er méér dan er bijkomen."},
+{ch:"H2",sec:"Bacteriën – groeivoorwaarden",type:"mc",q:"Wat is de optimale temperatuur voor de meeste bacteriën?",
+ o:["35 – 40 °C","0 – 4 °C","60 – 70 °C","-18 °C"],
+ why:"De meeste bacteriën groeien het best rond 35 – 40 °C (lichaamstemperatuur). Daarom bewaar je voedsel in de koelkast: kou remt de groei af (maar doodt de bacteriën niet). Ontdooien doe je in de koelkast en nooit opnieuw invriezen!"},
+{ch:"H2",sec:"Bacteriën – groeivoorwaarden",type:"mc",q:"Wat zijn anaerobe bacteriën?",
+ o:["Bacteriën die niet overleven in aanwezigheid van zuurstofgas","Bacteriën die zuurstofgas nodig hebben","Bacteriën die met én zonder zuurstofgas leven","Bacteriën die aan fotosynthese doen"],
+ why:"Anaeroob = overleeft niet met zuurstofgas. Aeroob = zuurstofgas is levensnoodzakelijk. Facultatief anaeroob = kan met én zonder zuurstofgas."},
+{ch:"H2",sec:"Bacteriën – groeivoorwaarden",type:"mc",q:"Tegen welke bacteriën werkt zuurstofwater (waterstofperoxide, H₂O₂)?",
+ o:["Tegen anaerobe bacteriën","Tegen aerobe bacteriën","Tegen alle virussen","Tegen schimmels"],
+ why:"H₂O₂ ontbindt in zuurstofgas en water (je ziet belletjes). Dat zuurstofgas is dodelijk voor anaerobe bacteriën."},
+{ch:"H2",sec:"Bacteriën – groeivoorwaarden",type:"mc",q:"Wat is de optimale zuurtegraad voor de meeste bacteriën?",
+ o:["pH 7 (neutraal)","pH 2 (heel zuur)","pH 12 (heel basisch)","De zuurtegraad speelt geen rol"],
+ why:"De meeste bacteriën groeien best bij pH 7. Melkzuurbacteriën zijn een uitzondering: zij verdragen een zuur milieu (pH < 7)."},
+{ch:"H2",sec:"Bacteriën – endosporen",type:"mc",q:"Wat is een endospore?",
+ o:["Een overlevingsvorm die een bacterie maakt in ongunstige omstandigheden","Een manier van voortplanting zoals celdeling","Een spore waarmee schimmels zich voortplanten","Een virus dat in een bacterie zit"],
+ why:"Bij ongunstige omstandigheden (extreme temperaturen, hoge pH, droogte…) kapselt een sporevormende bacterie haar erfelijk materiaal in. Die endospore kan in slaaptoestand miljoenen jaren overleven = overlevingsstrategie, géén voortplanting."},
+// --- 1.3 Belang
+{ch:"H2",sec:"Bacteriën – belang",type:"mc",q:"Wat is het microbioom?",
+ o:["De verzamelnaam voor alle (nuttige) bacteriën in en op je lichaam","Een ziekte veroorzaakt door bacteriën","Een microscoop om bacteriën te bekijken","Het erfelijk materiaal van een bacterie"],
+ why:"Het microbioom = alle bacteriën in en op je lichaam (1,5 à 2 kg per persoon!). Darmbacteriën helpen bij de vertering, beschermen tegen indringers, regelen de immuniteit en maken vitamine K (bloedstolling). Huidbacteriën vormen een barrière tegen pathogenen."},
+{ch:"H2",sec:"Bacteriën – belang",type:"mc",q:"Welke vitamine wordt door darmbacteriën aangemaakt en is nodig voor de bloedstolling?",
+ o:["Vitamine K","Vitamine C","Vitamine D","Vitamine A"],
+ why:"Darmbacteriën maken vitamine K aan, nodig voor de bloedstolling."},
+{ch:"H2",sec:"Bacteriën – belang",type:"mc",q:"Wat is een ander woord voor ziekteverwekkers?",
+ o:["Pathogenen","Toxines","Antibiotica","Saprofyten"],
+ why:"Pathogenen = ziekteverwekkers. Toxines zijn de gifstoffen die sommige bacteriën maken. Saprofyten voeden zich met dood materiaal."},
+{ch:"H2",sec:"Bacteriën – belang",type:"mc",q:"Wat is het verschil tussen een voedselinfectie en een voedselvergiftiging?",
+ o:["Infectie: je wordt ziek door de bacterie zelf. Vergiftiging: je wordt ziek door de toxines in het voedsel","Infectie: door toxines. Vergiftiging: door de bacterie zelf","Er is geen verschil","Infectie: door virussen. Vergiftiging: door bacteriën"],
+ why:"Voedselinfectie (bv. salmonella): de bacteriën vermenigvuldigen zich in je lichaam. Voedselvergiftiging (bv. botulisme): de toxines in het voedsel maken je ziek, ook als de bacterie al dood is (bv. na verhitten blijven de toxines)."},
+{ch:"H2",sec:"Bacteriën – belang",type:"mc",q:"Hoe vermijd je best een voedselinfectie met salmonella?",
+ o:["Kip goed doorbakken (> 75 °C), geen rauwe eieren, geen groenten snijden op de plank van de rauwe kip","Het voedsel in de diepvries bewaren en dan rauw eten","Antibiotica nemen vóór het eten","Het voedsel opnieuw invriezen"],
+ why:"Een voedselinfectie voorkom je door het voedsel goed te verhitten (> 75 °C) en kruisbesmetting te vermijden. Salmonella zit vooral in rauwe kip en rauwe eieren."},
+{ch:"H2",sec:"Bacteriën – belang",type:"mc",q:"Tegen welke drie bacteriële ziektes beschermt het DTP-vaccin uit het basisvaccinatieschema?",
+ o:["Difterie (kroep), tetanus en pertussis (kinkhoest)","Difterie, tuberculose en polio","Dengue, tetanus en pest","Diarree, tyfus en pokken"],
+ why:"DTP = Difterie (kroep) – Tetanus – Pertussis (kinkhoest). Alle drie zitten in het Vlaamse basisvaccinatieschema."},
+// --- 1.4 Bestrijden
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wat betekent TGT op een verpakking?",
+ o:["Te gebruiken tot: na die datum niet meer gebruiken","Ten minste houdbaar tot: na die datum nog bruikbaar als het goed bewaard is","Te gaar tot","Tijdelijk gekoeld transport"],
+ why:"TGT = te gebruiken tot = uiterste consumptiedatum (bv. vers vlees, vis). THT = ten minste houdbaar tot: daarna nog bruikbaar als verpakking intact, goed bewaard, goede geur en uitzicht (bv. koekjes, conserven)."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"tf",q:"Een product met een THT-datum mag je na die datum nog gebruiken, als het goed bewaard is en er goed uitziet en ruikt.",a:0,
+ why:"Juist. THT = ten minste houdbaar tot. Bij TGT (te gebruiken tot) mag dat níet."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wat zijn E220, E250… (E-nummers tussen 200 en 299)?",
+ o:["Conserveermiddelen (bewaarmiddelen)","Kleurstoffen","Smaakversterkers","Vitamines"],
+ why:"E-nummers geven stoffen aan die aan voedsel toegevoegd worden in de EU. E200 – 299 = conserveermiddelen. E100 – 199 = kleurstoffen, E300 – 399 = antioxidanten, E600 – 699 = smaakversterkers."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Welke bewaartechniek is dit: snel afkoelen bij -40 °C tot -150 °C, zodat er kleine ijskristallen ontstaan die de cellen niet beschadigen?",
+ o:["Diepvriezen","Invriezen","Vacuüm verpakken","Konfijten"],
+ why:"Diepvriezen = snel en heel koud → kleine ijskristallen, celstructuur blijft heel. Invriezen = traag tot ongeveer -18 °C → grote ijskristallen die de cellen beschadigen."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wat is konfijten?",
+ o:["Voedsel op lage temperatuur garen in (dierlijk) vet of suiker","Voedsel in zout of pekel inleggen","Voedsel in de rook van smeulend hout hangen","Alle lucht uit de verpakking halen"],
+ why:"Konfijten = garen op lage temperatuur in vet of suiker. Pekelen = in zout/pekel. Roken = in rook van smeulend hout. Vacuüm verpakken = lucht verwijderen."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wat is het voordeel van UHT-melk ten opzichte van gepasteuriseerde melk?",
+ o:["Door enkele seconden 140 – 160 °C zijn alle bacteriën én endosporen dood: veel langer houdbaar, smaak blijft","UHT-melk wordt 15 minuten op 120 °C verwarmd","UHT-melk bevat extra bewaarmiddelen","UHT-melk is bestraald"],
+ why:"UHT = Ultra Hoge Temperatuur: maar enkele seconden boven het kookpunt (140 – 160 °C). Alle bacteriën en endosporen sterven → lang houdbaar, en omdat het kort is, blijft de smaak behouden."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Waarom wordt voedsel meestal niet gesteriliseerd (± 15 min op 120 °C)?",
+ o:["De chemische samenstelling verandert, en dus ook structuur en smaak","Sterilisatie doodt de bacteriën niet","Het is verboden in de EU","Het maakt het voedsel radioactief"],
+ why:"Sterilisatie verandert de chemische samenstelling, structuur en smaak van voedsel. Daarom gebruikt men het vooral voor materiaal (bv. medisch materiaal in ziekenhuizen)."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wie ontdekte de pasteurisatie en ook een vaccin tegen hondsdolheid (rabies)?",
+ o:["Louis Pasteur","Alexander Fleming","Carl Woese","Carolus Linnaeus"],
+ why:"Louis Pasteur: ziektekiemtheorie, sterilisatie, pasteurisatie en het rabiësvaccin. Fleming ontdekte penicilline, Woese de archaea, Linnaeus de binomiale naam."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"tf",q:"Bestraald (geïoniseerd) voedsel wordt radioactief.",a:1,
+ why:"Fout. Ionisatie (doorstraling) doodt de bacteriën, maar het voedsel wordt niet radioactief. Je herkent bestraald voedsel aan het groene Radura-logo."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"tf",q:"Ionisatie sluit een voedselvergiftiging volledig uit.",a:1,
+ why:"Fout. Bestraling doodt de bacteriën (dus geen voedselinfectie meer), maar toxines die al gevormd waren, blijven in het voedsel. Die kunnen nog altijd een voedselvergiftiging veroorzaken."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wat is het verschil tussen steriliseren en desinfecteren (ontsmetten)?",
+ o:["Steriliseren doodt álle micro-organismen; desinfecteren vermindert ze zodat er geen infectiegevaar meer is","Desinfecteren doodt álle micro-organismen; steriliseren maar een deel","Steriliseren is voor wonden, desinfecteren voor materiaal","Er is geen verschil"],
+ why:"Steriel = volledig kiemvrij. Ontsmet = niet noodzakelijk kiemvrij, maar zo weinig micro-organismen dat je afweersysteem de rest aankan."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Waarom kan je een wonde wel ontsmetten maar niet steriliseren?",
+ o:["Voor sterilisatie zijn zeer hoge temperaturen of heel agressieve producten nodig","Omdat er in wonden geen bacteriën zitten","Omdat ontsmetten alle bacteriën doodt","Omdat sterilisatie alleen werkt bij virussen"],
+ why:"Sterilisatie vraagt zeer hoge temperaturen of agressieve chemicaliën, die je huid zouden beschadigen. Ontsmetten (bv. met alcohol) verwijdert genoeg bacteriën zodat je lichaam zelf kan herstellen."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Waarmee steriliseert men ruimtes zoals operatiezalen?",
+ o:["Ioniserende straling en uv C-licht","Hete lucht","Alcohol","Antibiotica"],
+ why:"Ruimtes: ioniserende straling en uv C-lampen (ook in bakkerijen). Materiaal: warmte (hete lucht, heet water, stoom). Materiaal en oppervlakken: chemische stoffen zoals alcohol."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Hoe werken antibiotica?",
+ o:["Ze verstoren de stofwisseling (metabolisme) van bacteriën, waardoor die sterven of zich niet meer vermenigvuldigen","Ze versterken de celwand van bacteriën","Ze blokkeren de aanhechting van virussen","Ze doden alle cellen van het lichaam"],
+ why:"Antibiotica verstoren het metabolisme van bacteriën: bv. de eiwitproductie verhinderen, de celwand aantasten (penicilline) of het bacterieel DNA vernietigen."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wie ontdekte penicilline in 1928, en waar komt het vandaan?",
+ o:["Alexander Fleming; uit de penseelschimmel (Penicillium)","Louis Pasteur; uit melkzuurbacteriën","Alexander Fleming; uit een bacterie","Carl Woese; uit gist"],
+ why:"Fleming zag dat er rond een schimmel in zijn petrischaal geen bacteriën groeiden. De stof kwam van de penseelschimmel Penicillium (notatum) → penicilline. Nobelprijs in 1945, samen met Florey en Chain."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wat is GEEN goede regel bij het gebruik van antibiotica?",
+ o:["Overgebleven antibiotica bewaren voor de volgende keer dat je ziek bent","Enkel op doktersvoorschrift nemen","De volledige kuur afmaken (dosis + duur volgen)","Terug naar de dokter als het niet beter wordt"],
+ why:"Overschot breng je terug naar de apotheker. Te vaak en verkeerd gebruik van antibiotica zorgt ervoor dat bacteriën resistent (ongevoelig) worden."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Wat is een superbacterie?",
+ o:["Een bacterie die resistent is voor bijna alle soorten antibiotica, bv. MRSA","Een bacterie die extra snel deelt","Een nuttige bacterie uit het microbioom","Een bacterie die endosporen vormt"],
+ why:"Resistent = ongevoelig voor. Een superbacterie is resistent tegen vrijwel alle antibiotica, bv. MRSA (ziekenhuisbacterie)."},
+{ch:"H2",sec:"Bacteriën – bestrijden",type:"mc",q:"Bij een antibiogram zie je een grote remmingszone rond een papiertje. Wat betekent dat?",
+ o:["De bacterie is gevoelig voor dat antibioticum","De bacterie is resistent tegen dat antibioticum","Het antibioticum is op","Er groeien daar extra veel bacteriën"],
+ why:"Rond een papiertje met een werkzaam antibioticum sterven de bacteriën: de remmingszone. Hoe breder de zone, hoe gevoeliger. Geen zone = de bacterie is ongevoelig (resistent)."},
+// --- 2 Virussen
+{ch:"H2",sec:"Virussen",type:"mc",q:"Waaruit bestaat een virusdeeltje?",
+ o:["Erfelijk materiaal (DNA of RNA) in een eiwitmantel (capside), soms met een enveloppe","Een kleine cel met celkern","Een cel met celwand en celmembraan","Cytoplasma met ribosomen"],
+ why:"Een virus is géén cel: enkel genetisch materiaal (DNA of RNA) omgeven door een eiwitmantel of capside. Complexe virussen hebben daarrond nog een enveloppe. Aan de buitenkant zitten eiwitten om aan de gastheercel te binden."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Hoe herkent een virus zijn gastheercel?",
+ o:["Specifieke eiwitten op het virus binden aan passende membraanreceptoren van de gastheercel","Het virus zwemt met een flagel naar de cel","Het virus ruikt de cel","Het virus infecteert elke cel die het tegenkomt"],
+ why:"De specifieke eiwitten in de eiwitmantel of enveloppe passen op bepaalde receptoren in het celmembraan. Daarom infecteert HIV witte bloedcellen en polio zenuwcellen."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Welke cellen infecteert HIV?",
+ o:["Witte bloedcellen","Zenuwcellen","Rode bloedcellen","Huidcellen"],
+ why:"HIV infecteert witte bloedcellen, polio zenuwcellen. SARS-CoV-2 is minder specifiek (o.a. longen, hart, blaas)."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Wat is een bacteriofaag?",
+ o:["Een virus dat uitsluitend bacteriën infecteert","Een bacterie die virussen opeet","Een witte bloedcel","Een antibioticum"],
+ why:"Een bacteriofaag (faag) is een virus dat alleen bacteriën infecteert; onschadelijk voor de mens. Met zijn 'staart' injecteert hij DNA in de bacterie. Fagen kunnen helpen tegen antibioticaresistente bacteriën."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Wat is de juiste volgorde van de vermenigvuldiging van een virus?",
+ o:["Aanhechting → binnendringen erfelijk materiaal → productie virale eiwitten en erfelijk materiaal → vorming nieuwe virusdeeltjes → vrijkomen","Binnendringen → aanhechting → vrijkomen → vorming nieuwe virussen → productie","Productie → aanhechting → binnendringen → vrijkomen → vorming","Aanhechting → vrijkomen → binnendringen → productie → vorming"],
+ why:"1 aanhechting aan de gastheercel, 2 binnendringen van het erfelijk materiaal, 3 de cel maakt virale eiwitten en erfelijk materiaal, 4 nieuwe virusdeeltjes worden gevormd, 5 ze komen vrij (bij een faag ten koste van de gastheercel)."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Sommige complexe virussen komen vrij door knopvorming. Wat is het gevolg voor de gastheercel?",
+ o:["De gastheercel gaat niet stuk en overleeft de infectie","De gastheercel barst open en sterft","De gastheercel wordt een virus","De gastheercel deelt zich in twee"],
+ why:"Bij knopvorming snoeren de nieuwe virussen zich af met een stukje celmembraan: de cel overleeft. Bij andere virussen (bv. fagen) barst de gastheercel open."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Wat hebben herpesvirussen (bv. koortsblaasjes) gemeen?",
+ o:["Ze blijven levenslang slapend in je lichaam aanwezig","Ze infecteren enkel bacteriën","Ze verdwijnen volledig na de ziekte","Ze zijn te behandelen met antibiotica"],
+ why:"Herpesvirussen blijven levenslang slapend in de gastheer. Veel mensen zijn drager zonder het te weten. Besmettelijk ben je wanneer je een actieve infectie hebt (bv. koortsblaasjes)."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"In welke fase van de virusvermenigvuldiging kan een medicijn het best ingrijpen?",
+ o:["Bij de aanhechting op de receptoren van de gastheercel, zodat het virus niet binnenkomt","Wanneer de nieuwe virussen vrijkomen","Pas nadat de gastheercel gestorven is","Bij de vorming van endosporen"],
+ why:"Als je de aanhechting blokkeert (de receptoren aanpassen of afschermen), kan het virus de cel niet eens binnendringen. Antivirale middelen werken o.a. zo."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Malaria wordt door een mug verspreid. Hoe heet zo'n besmettingsweg?",
+ o:["Via een vector","Via aerosol","Via speeksel","Een zoönose via voedsel"],
+ why:"Een vector is een dier dat de ziekteverwekker overbrengt: muggen (malaria), teken (Lyme), tsetsevlieg (slaapziekte). Andere wegen: bloed, lucht (aerosol/druppels), speeksel, seksueel contact en voedsel."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Wat is een zoönose?",
+ o:["Een ziekte die van gewervelde dieren op de mens overgedragen wordt","Een ziekte die enkel bij dieren voorkomt","Een virus dat bacteriën infecteert","Een ontsmettingsmiddel"],
+ why:"Zoönose = ziekte die van gewervelde dieren naar de mens overgaat."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Waarom helpen antibiotica niet tegen een virale infectie (bv. griep)?",
+ o:["Virussen hebben geen eigen stofwisseling, en antibiotica werken net op de stofwisseling van bacteriën","Virussen zijn te groot voor antibiotica","Antibiotica werken alleen tegen schimmels","Ze helpen wel, maar enkel bij kinderen"],
+ why:"Antibiotica verstoren het metabolisme van bacteriën. Virussen hebben geen eigen metabolisme, dus antibiotica hebben geen effect. Antivirale middelen remmen wel de vermenigvuldiging van het virus."},
+{ch:"H2",sec:"Virussen",type:"mc",q:"Wat is meestal de beste strategie bij een virale infectie?",
+ o:["Uitzieken: je lichaam bouwt zelf immuniteit op; medicatie is vaak enkel tegen de symptomen","Zo snel mogelijk antibiotica nemen","Zelf sterilisatie toepassen","Niets eten tot het over is"],
+ why:"Uitzieken: je lichaam bouwt zelf afweer op tegen een volgend contact. Medicatie (bv. Dafalgan) werkt symptomatisch. Veel virale infecties kunnen voorkomen worden met vaccinatie."},
+// --- 3 Protisten
+{ch:"H2",sec:"Protisten",type:"mc",q:"Hoe noemt men eencellige eukaryoten die kunnen bewegen?",
+ o:["Protozoa","Micro-algen","Archaea","Gisten"],
+ why:"Protozoa = eencellige eukaryoten die bewegen. Eencellige eukaryoten die aan fotosynthese doen = micro-algen of fytoplankton."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Hoe beweegt het pantoffeldiertje (Paramecium)?",
+ o:["Met ciliën (trilhaartjes)","Met een flagel (zweepstaart)","Met pseudopodia (schijnvoetjes)","Het kan niet bewegen"],
+ why:"Pantoffeldiertje: ciliën. Oogdiertje (Euglena): flagel. Amoebe: pseudopodia (schijnvoetjes)."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Hoe beweegt een amoebe?",
+ o:["Met pseudopodia (schijnvoetjes)","Met ciliën","Met een flagel","Met fimbriae"],
+ why:"Een amoebe vormt uitstulpingen van haar cel: schijnvoetjes of pseudopodia. Daarmee neemt ze ook voedsel op (→ voedselvacuole)."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Wat is de functie van de kloppende (pulserende) vacuole van het pantoffeldiertje?",
+ o:["Overtollig water naar buiten pompen, anders zwelt het op en barst het","Voedsel verteren","Licht opvangen","Erfelijk materiaal bewaren"],
+ why:"De kloppende of pulserende vacuole pompt het overtollige water naar buiten. Voedsel wordt verteerd in de voedselvacuole."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Hoe voedt het oogdiertje (Euglena) zich?",
+ o:["Autotroof (fotosynthese met bladgroenkorrels) én heterotroof (in het donker, door fagocytose)","Enkel autotroof","Enkel heterotroof","Het voedt zich met sporen"],
+ why:"Euglena heeft bladgroenkorrels en doet fotosynthese in het licht. In het donker neemt ze voedsel op door fagocytose. Ze is dus beide. Het pantoffeldiertje en de amoebe zijn enkel heterotroof."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Wat is de functie van de oogvlek van Euglena?",
+ o:["Het licht filteren zodat de juiste golflengten de fotoreceptor bereiken","Water naar buiten pompen","Voortbewegen","Voedsel opnemen"],
+ why:"De oogvlek filtert het licht zodat de juiste golflengten de fotoreceptor bereiken. Zo kan Euglena naar het licht zwemmen voor fotosynthese."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Welk protist plant zich zowel ongeslachtelijk (celdeling) als geslachtelijk (kernversmelting) voort?",
+ o:["Het pantoffeldiertje","Het oogdiertje (Euglena)","De amoebe","Geen enkel protist"],
+ why:"Het pantoffeldiertje kan beide; geslachtelijk zorgt voor genetische variatie. Euglena en de amoebe planten zich enkel ongeslachtelijk voort (de amoebe vormt een cyste bij ongunstige omstandigheden)."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Wie is volgens de cursus de gastheer en wie de tussengastheer bij malaria?",
+ o:["Gastheer = mug, tussengastheer = mens","Gastheer = mens, tussengastheer = mug","Gastheer = kat, tussengastheer = mens","Gastheer = mens, tussengastheer = koe"],
+ why:"De malariaparasiet (Plasmodium) plant zich geslachtelijk voort in de mug (gastheer, adulte vorm) en ongeslachtelijk in de mens (tussengastheer, tussenstadium). De mug is ook de vector."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Hoe heet de parasiet die malaria veroorzaakt?",
+ o:["Plasmodium","Toxoplasma","Salmonella","Borrelia"],
+ why:"Plasmodium, een protozo dat in rode bloedcellen leeft. Toxoplasma veroorzaakt toxoplasmose, Salmonella en Borrelia zijn bacteriën."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Wie is de gastheer bij toxoplasmose?",
+ o:["De kat","De mug","De koe","De muis"],
+ why:"De kat is de gastheer: ze scheidt oöcysten uit. Koe, varken, kip en muis zijn tussengastheren (cysten in het spierweefsel). De mens raakt besmet door onvoldoende verhit vlees te eten."},
+{ch:"H2",sec:"Protisten",type:"mc",q:"Waarom horen algen niet bij het plantenrijk, ook al doen ze aan fotosynthese?",
+ o:["Micro-algen zijn eencellig en algen hebben geen wortels, stengels of bladeren","Algen hebben geen bladgroen","Algen zijn prokaryoten","Algen zijn heterotroof"],
+ why:"Planten zijn altijd meercellig en hebben wortels, stengels en bladeren. Micro-algen (bv. Chlorella) zijn eencellig; wieren (bv. reuzenkelp) zijn meercellige macro-algen maar zonder echte wortels, stengels en bladeren."},
+// --- 4 Schimmels en gisten
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Wat zijn saprofyten?",
+ o:["Schimmels die zich voeden met dood materiaal","Schimmels die leven ten koste van andere levende organismen","Schimmels die aan fotosynthese doen","Eencellige schimmels"],
+ why:"Saprofyten voeden zich met dood materiaal. Parasieten leven ten koste van andere levende organismen."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Hoe heet het ondergrondse netwerk van schimmeldraden (hyfen)?",
+ o:["Mycelium (zwamvlok)","Vruchtlichaam","Sporendrager","Pseudopodium"],
+ why:"Hyfen = schimmeldraden; samen vormen ze het mycelium of de zwamvlok (ondergronds). Het vruchtlichaam (de paddenstoel) is het bovengrondse deel dat de sporen maakt."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Wat is een paddenstoel eigenlijk?",
+ o:["De bovengrondse sporendrager (vruchtlichaam) van een hogere schimmel","De hele schimmel","Het mycelium","Een plant zonder bladgroen"],
+ why:"De paddenstoel is enkel het vruchtlichaam: de bovengrondse sporendrager. Tussen de plaatjes onder de hoed zitten de sporen. De eigenlijke schimmel groeit als mycelium onder de grond."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Wat is het verschil tussen lagere en hogere schimmels?",
+ o:["Lagere schimmels hebben hyfen zonder tussenschotten (veelkernige draad), hogere schimmels met tussenschotten","Lagere schimmels zijn eencellig, hogere meercellig","Hogere schimmels doen aan fotosynthese","Lagere schimmels groeien onder de grond, hogere erboven"],
+ why:"Bij lagere schimmels (bv. broodschimmel Rhizopus) zijn er geen tussenschotten: één lange veelkernige draad. Hogere schimmels (bv. paddenstoelen) hebben tussenschotten in hun hyfen."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Hoe planten schimmels zich ongeslachtelijk voort?",
+ o:["Met sporen","Door knopvorming","Door conjugatie","Met endosporen"],
+ why:"Schimmels: ongeslachtelijk met sporen, geslachtelijk via voortplantingscellen. Gisten (eencellige schimmels) planten zich ongeslachtelijk voort door knopvorming."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Hoe planten gisten zich ongeslachtelijk voort?",
+ o:["Door knopvorming (budding)","Met sporen in een vruchtlichaam","Door conjugatie","Ze planten zich niet voort"],
+ why:"Bij knopvorming groeit er een knop uit de gistcel, de kern deelt en de dochterkern gaat in de knop. Die snoert af als dochtercel; er blijft een litteken achter. Bij voedseltekort (hongersnood) planten gisten zich geslachtelijk voort."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Wanneer planten gisten zich geslachtelijk voort?",
+ o:["Bij voedseltekort (hongersnood)","Als het warm is","Altijd","Nooit"],
+ why:"Normaal planten gisten zich ongeslachtelijk voort door knopvorming. In hongersnood schakelen ze over op geslachtelijke voortplanting (a- en α-cellen versmelten)."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Wat is het grootste organisme op aarde?",
+ o:["Een schimmel: de sombere honingzwam (Armillaria ostoyae) in Oregon","De blauwe vinvis","Een sequoia-boom","Een koraalrif"],
+ why:"De sombere honingzwam beslaat 965 hectare (± 1665 voetbalvelden). Bij de ontdekking in 1998 nam hij de titel over van de blauwe vinvis. Hij is mogelijk 2400 tot 8650 jaar oud."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Wat maakt gist (Saccharomyces cerevisiae) van suikers bij fermentatie?",
+ o:["Alcohol en koolzuurgas (CO₂)","Melkzuur","Zuurstofgas en glucose","Penicilline"],
+ why:"Gist zet suikers om in alcohol + CO₂. De gasbelletjes doen brooddeeg rijzen; de alcohol verdampt bij het bakken. In bier en wijn blijft de alcohol (niet verhit). Melkzuurbacteriën maken melkzuur (kaas, yoghurt)."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Welke schimmel zorgt voor de groene adertjes in roquefort?",
+ o:["Penicillium roqueforti","Penicillium candidum","Saccharomyces cerevisiae","Rhizopus stolonifer"],
+ why:"Penicillium roqueforti = groene schimmel van roquefort. Penicillium candidum = witte schimmel van brie. Saccharomyces is gist, Rhizopus is broodschimmel."},
+{ch:"H2",sec:"Schimmels en gisten",type:"tf",q:"Alle schimmels zijn eetbaar.",a:1,
+ why:"Fout! Sommige schimmels maken mycotoxines (gifstoffen). Ook niet alle schimmels op kaas zijn eetbaar."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Waarom krijg je zwemmerseczeem vooral tussen je tenen?",
+ o:["Schimmels houden van warme, vochtige plaatsen","Schimmels houden van koude, droge plaatsen","Het is een bacterie die zich daar vasthecht","Het komt door een virus dat in zwembadwater zit"],
+ why:"Schimmels hebben een voorliefde voor warmte en vocht. Goede hygiëne (voeten goed afdrogen) helpt bij preventie."},
+{ch:"H2",sec:"Schimmels en gisten",type:"mc",q:"Waarom kunnen schimmels geen fotosynthese doen?",
+ o:["Hun cytoplasma bevat geen bladgroenkorrels","Ze hebben geen celkern","Ze hebben geen celwand","Ze leven altijd onder de grond"],
+ why:"Schimmelcellen hebben een celkern, celwand, celmembraan en vacuole, maar géén bladgroenkorrels. Daarom zijn ze heterotroof."},
+];
+
+</script>
+<script>
+(function(){
+"use strict";
+// ---------- data ----------
+const ALL = [];
+[Q_H1, Q_H2].forEach(list => list.forEach((q, i) => {
+  q.id = q.ch + "-" + i;
+  if (q.type === "tf") { q.o = ["Juist", "Fout"]; q.correct = q.a; }
+  else { q.correct = 0; }
+  ALL.push(q);
+}));
+const BY_ID = Object.fromEntries(ALL.map(q => [q.id, q]));
+
+const RANKS = [
+  [0, "🦠", "Oercel"], [100, "🧫", "Bacterie"], [250, "🥿", "Pantoffeldiertje"],
+  [450, "🍞", "Gistcel"], [700, "🍄", "Paddenstoel"], [1000, "🐻", "Beerdiertje"],
+  [1400, "🔬", "Labo-assistent"], [1900, "🌳", "Tree-of-life-kenner"],
+  [2500, "🧑‍🔬", "Bioloog"], [3300, "📜", "Linnaeus"], [4300, "🐢", "Darwin"]
+];
+const BADGES = [
+  ["first", "🎉", "Eerste ronde"],
+  ["streak5", "🔥", "5 op een rij"],
+  ["streak10", "🌋", "10 op een rij"],
+  ["perfect", "💯", "Perfecte ronde (min. 10 vragen)"],
+  ["stars3", "⭐", "3 sterren (min. 10 vragen)"],
+  ["cleared", "🧹", "Alle foute vragen weggewerkt"],
+  ["h1", "🌿", "Alle H1-vragen ooit juist"],
+  ["h2", "🧫", "Alle H2-vragen ooit juist"],
+  ["rounds10", "🏃", "10 rondes gespeeld"]
+];
+
+// ---------- storage (veilig) ----------
+const KEY = "bioquiz-thema2-v1";
+function blank(){ return {xp:0, best:0, longest:0, rounds:0, wrong:[], seen:[], badges:[]}; }
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return Object.assign(blank(), s || {}); } catch(e){ return blank(); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load();
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function show(id){ ["menu","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+function rankFor(xp){ let r = 0; RANKS.forEach((x, i) => { if (xp >= x[0]) r = i; }); return r; }
+let toastT;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+function strip(html){ const d = document.createElement("div"); d.innerHTML = html; return d.textContent; }
+
+// ---------- menu ----------
+let chapter = "ALL", count = 20;
+function seg(id, cb){
+  $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true"); cb(b.dataset.v);
+  }));
+}
+seg("segCh", v => { chapter = v; renderMenu(); });
+seg("segN", v => { count = +v; });
+
+function renderMenu(){
+  const r = rankFor(S.xp), cur = RANKS[r], nxt = RANKS[r + 1];
+  $("rankEmoji").textContent = cur[1]; $("rankName").textContent = cur[2];
+  if (nxt) {
+    $("rankBar").style.width = Math.round((S.xp - cur[0]) / (nxt[0] - cur[0]) * 100) + "%";
+    $("rankNext").textContent = "Nog " + (nxt[0] - S.xp) + " punten tot " + nxt[1] + " " + nxt[2];
+  } else { $("rankBar").style.width = "100%"; $("rankNext").textContent = "Hoogste rang bereikt! 🏆"; }
+  $("stXp").textContent = S.xp; $("stBest").textContent = S.best; $("stStreak").textContent = S.longest;
+  const wrong = S.wrong.filter(id => BY_ID[id] && (chapter === "ALL" || BY_ID[id].ch === chapter));
+  $("btnRetryStored").disabled = wrong.length === 0;
+  $("retryInfo").textContent = wrong.length ? wrong.length + " foute vraag" + (wrong.length > 1 ? "en" : "") + " om te herhalen" + (chapter !== "ALL" ? " in " + chapter : "")
+                                            : "Geen foute vragen om te herhalen 👍";
+  $("badges").innerHTML = BADGES.map(b => `<span class="badge ${S.badges.includes(b[0]) ? "" : "off"}">${b[1]} ${b[2]}</span>`).join("");
+}
+
+// ---------- quiz ----------
+let R = null; // huidige ronde
+function startRound(ids, isRetry){
+  R = {qs: ids.map(id => BY_ID[id]), i: 0, score: 0, streak: 0, best: 0, right: 0, wrong: [], answered: false, isRetry};
+  show("quiz"); renderQ();
+}
+function newRound(){
+  let pool = ALL.filter(q => chapter === "ALL" || q.ch === chapter);
+  // vragen die je nog nooit juist had eerst een beetje voorrang geven
+  const unseen = shuffle(pool.filter(q => !S.seen.includes(q.id))), seen = shuffle(pool.filter(q => S.seen.includes(q.id)));
+  pool = unseen.concat(seen);
+  const n = count === 0 ? pool.length : Math.min(count, pool.length);
+  startRound(shuffle(pool.slice(0, n)).map(q => q.id), false);
+}
+function renderQ(){
+  const q = R.qs[R.i];
+  R.answered = false;
+  $("qCount").textContent = (R.i + 1) + "/" + R.qs.length;
+  $("qScore").textContent = R.score;
+  $("qStreak").textContent = R.streak >= 2 ? "🔥 " + R.streak : "";
+  $("qBar").style.width = (R.i / R.qs.length * 100) + "%";
+  $("qSec").textContent = (R.isRetry ? "🔁 " : "") + q.ch + " · " + q.sec;
+  $("qText").innerHTML = q.q;
+  const order = q.type === "tf" ? [0, 1] : shuffle(q.o.map((_, i) => i));
+  $("qOpts").innerHTML = "";
+  order.forEach((oi, pos) => {
+    const b = document.createElement("button");
+    b.className = "btn opt"; b.dataset.oi = oi;
+    b.innerHTML = `<span class="k">${pos + 1}</span><span>${q.o[oi]}</span>`;
+    b.addEventListener("click", () => answer(oi));
+    $("qOpts").appendChild(b);
+  });
+  $("qFb").innerHTML = "";
+  $("btnNext").classList.add("hidden");
+  $("qCard").classList.remove("pop","shake"); void $("qCard").offsetWidth; $("qCard").classList.add("pop");
+}
+function answer(oi){
+  if (R.answered) return;
+  R.answered = true;
+  const q = R.qs[R.i], ok = oi === q.correct;
+  $("qOpts").querySelectorAll(".opt").forEach(b => {
+    const v = +b.dataset.oi; b.disabled = true; b.style.opacity = 1;
+    if (v === q.correct) b.classList.add("good");
+    else if (v === oi) b.classList.add("bad");
+  });
+  let html;
+  if (ok) {
+    R.streak++; R.right++;
+    const bonus = Math.min(R.streak - 1, 5) * 2, pts = 10 + bonus;
+    R.score += pts; R.best = Math.max(R.best, R.streak);
+    S.wrong = S.wrong.filter(id => id !== q.id);
+    if (!S.seen.includes(q.id)) S.seen.push(q.id);
+    const cheers = ["Juist!", "Top!", "Goed zo!", "Helemaal juist!", "Knap!", "Yes!"];
+    html = `<div class="fb good"><span class="pts">+${pts}${bonus ? " 🔥" : ""}</span><h3>✅ ${cheers[Math.floor(Math.random()*cheers.length)]}</h3><p>${q.why}</p></div>`;
+  } else {
+    R.streak = 0;
+    R.wrong.push(q.id);
+    if (!S.wrong.includes(q.id)) S.wrong.push(q.id);
+    html = `<div class="fb bad"><h3>❌ Niet juist</h3><p><b>Juist antwoord:</b> ${q.o[q.correct]}</p><p><b>Waarom?</b> ${q.why}</p></div>`;
+    $("qCard").classList.remove("pop"); void $("qCard").offsetWidth; $("qCard").classList.add("shake");
+  }
+  S.longest = Math.max(S.longest, R.best);
+  save();
+  $("qFb").innerHTML = html;
+  $("qScore").textContent = R.score;
+  $("qStreak").textContent = R.streak >= 2 ? "🔥 " + R.streak : "";
+  if (R.streak === 5 || R.streak === 10 || R.streak === 15) toast("🔥 " + R.streak + " op een rij!");
+  $("btnNext").textContent = R.i + 1 < R.qs.length ? "Volgende ▶" : "Bekijk resultaat 🏁";
+  $("btnNext").classList.remove("hidden");
+  $("btnNext").focus({preventScroll:true});
+  setTimeout(() => $("btnNext").scrollIntoView({behavior:"smooth", block:"nearest"}), 50);
+}
+function next(){
+  if (!R.answered) return;
+  R.i++;
+  if (R.i < R.qs.length) renderQ(); else finish();
+}
+
+// ---------- resultaat ----------
+function earn(id, list){ if (!S.badges.includes(id)) { S.badges.push(id); list.push(id); } }
+function finish(){
+  const n = R.qs.length, pct = Math.round(R.right / n * 100);
+  const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+  const oldRank = rankFor(S.xp);
+  const hadWrong = R.isRetry; // een herhaalronde start altijd met foute vragen
+  S.xp += R.score; S.rounds++;
+  const newRecord = R.score > S.best && !R.isRetry; if (newRecord) S.best = R.score;
+  const got = [];
+  earn("first", got);
+  if (R.best >= 5) earn("streak5", got);
+  if (R.best >= 10) earn("streak10", got);
+  if (pct === 100 && n >= 10) earn("perfect", got);
+  if (stars === 3 && !R.isRetry && n >= 10) earn("stars3", got);
+  if (R.isRetry && S.wrong.length === 0 && hadWrong) earn("cleared", got);
+  if (Q_H1.every(q => S.seen.includes(q.id))) earn("h1", got);
+  if (Q_H2.every(q => S.seen.includes(q.id))) earn("h2", got);
+  if (S.rounds >= 10) earn("rounds10", got);
+  save();
+
+  const titles = ["Blijven oefenen! 💪", "Op de goede weg! 👍", "Goed gedaan! 😃", "Fantastisch! 🏆"];
+  $("rTitle").textContent = titles[stars];
+  $("rStars").innerHTML = [0,1,2].map(i => `<span class="${i < stars ? "" : "off"}">⭐</span>`).join("");
+  $("rScore").textContent = "+" + R.score + " punten";
+  $("rSub").textContent = R.right + " van de " + n + " juist (" + pct + "%) · langste reeks " + R.best;
+  let extra = "";
+  if (newRecord) extra += `<p><span class="new">NIEUW RECORD!</span></p>`;
+  const nr = rankFor(S.xp);
+  if (nr > oldRank) extra += `<p>Je bent gestegen naar <b>${RANKS[nr][1]} ${RANKS[nr][2]}</b>!</p>`;
+  if (got.length) extra += `<p>Nieuwe badge${got.length > 1 ? "s" : ""}: ${got.map(id => { const b = BADGES.find(x => x[0] === id); return "<b>" + b[1] + " " + b[2] + "</b>"; }).join(", ")}</p>`;
+  if (R.isRetry && S.wrong.length === 0 && hadWrong) extra += `<p>🧹 Al je foute vragen zijn weggewerkt!</p>`;
+  $("rExtra").innerHTML = extra;
+
+  const btn = $("btnRetryRound");
+  btn.classList.toggle("hidden", R.wrong.length === 0);
+  btn.textContent = "🔁 Herhaal alleen de foute vragen (" + R.wrong.length + ")";
+  $("rWrongCard").classList.toggle("hidden", R.wrong.length === 0);
+  $("rWrong").innerHTML = R.wrong.map(id => { const q = BY_ID[id];
+    return `<details class="wrong"><summary>${q.q}</summary><p><span class="ok">✔ ${q.o[q.correct]}</span></p><p class="small">${q.why}</p></details>`; }).join("");
+  show("result");
+  if (stars === 3) confetti();
+}
+
+// ---------- confetti ----------
+function confetti(){
+  const c = $("confetti"), ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#1f8a5b","#3fbf86","#ffc53d","#ff8a5c","#5aa9e6","#c77dff"];
+  const ps = Array.from({length: 140}, () => ({x: Math.random()*c.width, y: -20 - Math.random()*c.height*.5, vx: (Math.random()-.5)*3, vy: 2+Math.random()*3, s: 5+Math.random()*6, r: Math.random()*6, vr: (Math.random()-.5)*.3, col: cols[Math.floor(Math.random()*cols.length)]}));
+  let t = 0;
+  (function frame(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if (++t < 220) requestAnimationFrame(frame); else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+// ---------- events ----------
+$("btnStart").addEventListener("click", newRound);
+$("btnRetryStored").addEventListener("click", () => {
+  const ids = S.wrong.filter(id => BY_ID[id] && (chapter === "ALL" || BY_ID[id].ch === chapter));
+  if (ids.length) startRound(shuffle(ids), true);
+});
+$("btnRetryRound").addEventListener("click", () => startRound(shuffle(R.wrong), true));
+$("btnAgain").addEventListener("click", newRound);
+$("btnMenu").addEventListener("click", () => { renderMenu(); show("menu"); });
+$("btnNext").addEventListener("click", next);
+// bevestigen door twee keer te tikken (pop-ups werken niet overal)
+function twoTap(btn, askText, action){
+  const orig = btn.textContent; let armed = false, t;
+  btn.addEventListener("click", () => {
+    if (armed) { clearTimeout(t); armed = false; btn.textContent = orig; action(); return; }
+    armed = true; btn.textContent = askText;
+    t = setTimeout(() => { armed = false; btn.textContent = orig; }, 3500);
+  });
+}
+twoTap($("btnQuit"), "Zeker? Tik nog eens", () => { renderMenu(); show("menu"); toast("Ronde gestopt. Je foute vragen zijn bewaard."); });
+twoTap($("btnReset"), "Alles wissen? Tik nog eens om te bevestigen", () => { S = blank(); save(); renderMenu(); toast("Voortgang gewist"); });
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("hidden")) return;
+  if (!R.answered && /^[1-4]$/.test(e.key)) { const b = $("qOpts").querySelectorAll(".opt")[+e.key - 1]; if (b) b.click(); }
+  else if (R.answered && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); next(); }
+});
+renderMenu();
+})();
+</script>
+</body>
+</html>

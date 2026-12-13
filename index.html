@@ -542,19 +542,13 @@ const Q_H2 = [
  why:"HIV infecteert witte bloedcellen, polio zenuwcellen. SARS-CoV-2 is minder specifiek (o.a. longen, hart, blaas)."},
 {ch:"H2",sec:"Virussen",type:"mc",q:"Wat is een bacteriofaag?",
  o:["Een virus dat uitsluitend bacteriën infecteert","Een bacterie die virussen opeet","Een witte bloedcel","Een antibioticum"],
- why:"Een bacteriofaag (faag) is een virus dat alleen bacteriën infecteert; onschadelijk voor de mens. Met zijn 'staart' injecteert hij DNA in de bacterie. Fagen kunnen helpen tegen antibioticaresistente bacteriën."},
+ why:"Een bacteriofaag (faag) is een virus dat alleen bacteriën infecteert; onschadelijk voor de mens. Met zijn 'staart' injecteert hij DNA in de bacterie."},
 {ch:"H2",sec:"Virussen",type:"mc",q:"Wat is de juiste volgorde van de vermenigvuldiging van een virus?",
  o:["Aanhechting → binnendringen erfelijk materiaal → productie virale eiwitten en erfelijk materiaal → vorming nieuwe virusdeeltjes → vrijkomen","Binnendringen → aanhechting → vrijkomen → vorming nieuwe virussen → productie","Productie → aanhechting → binnendringen → vrijkomen → vorming","Aanhechting → vrijkomen → binnendringen → productie → vorming"],
  why:"1 aanhechting aan de gastheercel, 2 binnendringen van het erfelijk materiaal, 3 de cel maakt virale eiwitten en erfelijk materiaal, 4 nieuwe virusdeeltjes worden gevormd, 5 ze komen vrij (bij een faag ten koste van de gastheercel)."},
-{ch:"H2",sec:"Virussen",type:"mc",q:"Sommige complexe virussen komen vrij door knopvorming. Wat is het gevolg voor de gastheercel?",
- o:["De gastheercel gaat niet stuk en overleeft de infectie","De gastheercel barst open en sterft","De gastheercel wordt een virus","De gastheercel deelt zich in twee"],
- why:"Bij knopvorming snoeren de nieuwe virussen zich af met een stukje celmembraan: de cel overleeft. Bij andere virussen (bv. fagen) barst de gastheercel open."},
 {ch:"H2",sec:"Virussen",type:"mc",q:"Wat hebben herpesvirussen (bv. koortsblaasjes) gemeen?",
  o:["Ze blijven levenslang slapend in je lichaam aanwezig","Ze infecteren enkel bacteriën","Ze verdwijnen volledig na de ziekte","Ze zijn te behandelen met antibiotica"],
  why:"Herpesvirussen blijven levenslang slapend in de gastheer. Veel mensen zijn drager zonder het te weten. Besmettelijk ben je wanneer je een actieve infectie hebt (bv. koortsblaasjes)."},
-{ch:"H2",sec:"Virussen",type:"mc",q:"In welke fase van de virusvermenigvuldiging kan een medicijn het best ingrijpen?",
- o:["Bij de aanhechting op de receptoren van de gastheercel, zodat het virus niet binnenkomt","Wanneer de nieuwe virussen vrijkomen","Pas nadat de gastheercel gestorven is","Bij de vorming van endosporen"],
- why:"Als je de aanhechting blokkeert (de receptoren aanpassen of afschermen), kan het virus de cel niet eens binnendringen. Antivirale middelen werken o.a. zo."},
 {ch:"H2",sec:"Virussen",type:"mc",q:"Malaria wordt door een mug verspreid. Hoe heet zo'n besmettingsweg?",
  o:["Via een vector","Via aerosol","Via speeksel","Een zoönose via voedsel"],
  why:"Een vector is een dier dat de ziekteverwekker overbrengt: muggen (malaria), teken (Lyme), tsetsevlieg (slaapziekte). Andere wegen: bloed, lucht (aerosol/druppels), speeksel, seksueel contact en voedsel."},
@@ -607,18 +601,21 @@ function blank(){ return {xp:0, best:0, longest:0, rounds:0, wrong:[], seen:[], 
 function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return Object.assign(blank(), s || {}); } catch(e){ return blank(); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 let S = load();
-// v2: H1 1.2 (bio-indicatoren) en H2 deel 3-4 (protisten, schimmels) zijn geschrapt; bewaarde vraagnummers omzetten
-if (S.v !== 2) {
-  const remap = id => {
-    const [ch, n] = id.split("-"), i = +n;
-    if (ch === "H1") return i < 21 ? id : i <= 28 ? null : "H1-" + (i - 8);
-    if (ch === "H2") return i < 61 ? id : null;
-    return null;
-  };
+// Geschrapte vragen: bewaarde vraagnummers (hoofdstuk + volgnummer) omzetten naar de nieuwe nummering
+// v2: H1 1.2 (bio-indicatoren) en H2 deel 3-4 (protisten, schimmels en gisten)
+// v3: H2 knopvorming (gevolg voor de gastheercel) en doordenker medicijn (oude H2-54 en H2-56)
+const MIGRATIONS = [
+  [2, (ch, i) => ch === "H1" ? (i < 21 ? i : i <= 28 ? null : i - 8) : (i < 61 ? i : null)],
+  [3, (ch, i) => ch === "H1" ? i : (i < 54 ? i : i === 54 || i === 56 ? null : i === 55 ? 54 : i - 2)]
+];
+MIGRATIONS.forEach(([v, f]) => {
+  if ((S.v || 1) >= v) return;
+  const remap = id => { const [ch, n] = id.split("-"), i = f(ch, +n); return i === null ? null : ch + "-" + i; };
   S.wrong = S.wrong.map(remap).filter(Boolean);
   S.seen = S.seen.map(remap).filter(Boolean);
-  S.v = 2; save();
-}
+  S.v = v;
+});
+save();
 
 // ---------- helpers ----------
 const $ = id => document.getElementById(id);
